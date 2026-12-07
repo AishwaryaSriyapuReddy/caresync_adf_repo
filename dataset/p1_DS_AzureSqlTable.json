@@ -1,0 +1,12 @@
+{
+	"name": "p1_DS_AzureSqlTable",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "p1_LS_AzureSqlDatabase",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": []
+	}
+}
