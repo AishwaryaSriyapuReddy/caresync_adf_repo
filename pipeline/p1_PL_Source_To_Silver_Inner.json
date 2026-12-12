@@ -53,7 +53,7 @@
 				"type": "DatabricksNotebook",
 				"dependsOn": [
 					{
-						"activity": "DynamicSource systems Copy Activity",
+						"activity": "Check Source systems Copy Activity",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -300,7 +300,7 @@
 				}
 			},
 			{
-				"name": "DynamicSource systems Copy Activity",
+				"name": "Check Source systems Copy Activity",
 				"type": "Switch",
 				"dependsOn": [
 					{
@@ -373,7 +373,7 @@
 											"parameters": {
 												"container": "landing",
 												"folder": {
-													"value": "@concat(activity('Lookup_Read Table details').output.firstRow.source_system,\r\n    '/',\r\n    activity('Lookup_Read Table details').output.firstRow.source_table_name,\r\n    '/',\r\n    variables('start time') \r\n)",
+													"value": "@concat(activity('Lookup_Read Table details').output.firstRow.source_system,\n    '/',\n    activity('Lookup_Read Table details').output.firstRow.source_table_name,\n    '/',\n    variables('start time') \n)",
 													"type": "Expression"
 												}
 											}
@@ -413,6 +413,12 @@
 												"type": "BinaryReadSettings"
 											}
 										},
+										"sink": {
+											"type": "BinarySink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings"
+											}
+										},
 										"enableStaging": false
 									},
 									"inputs": [
@@ -423,7 +429,21 @@
 												"folder": {
 													"value": "@activity('Lookup_Read Table details').output.firstRow.source_path",
 													"type": "Expression"
-												}
+												},
+												"container": "source"
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "p1_DS_Binary_csv",
+											"type": "DatasetReference",
+											"parameters": {
+												"folder": {
+													"value": "@concat(activity('Lookup_Read Table details').output.firstRow.source_system,\n    '/',\n    activity('Lookup_Read Table details').output.firstRow.source_table_name,\n    '/',\n    variables('start time') \n)",
+													"type": "Expression"
+												},
+												"container": "landing"
 											}
 										}
 									]
