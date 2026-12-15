@@ -5,6 +5,10 @@
 			"email_recipients": {
 				"type": "string",
 				"value": "aireddy@ccsglobaltech.com"
+			},
+			"env": {
+				"type": "string",
+				"value": "DEV"
 			}
 		}
 	},
