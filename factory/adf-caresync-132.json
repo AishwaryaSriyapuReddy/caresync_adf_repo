@@ -1,0 +1,12 @@
+{
+	"name": "adf-caresync-132",
+	"properties": {
+		"globalParameters": {
+			"email_recipients": {
+				"type": "string",
+				"value": "aireddy@ccsglobaltech.com"
+			}
+		}
+	},
+	"location": "eastus"
+}
