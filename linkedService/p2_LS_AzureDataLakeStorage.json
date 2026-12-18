@@ -1,0 +1,16 @@
+{
+	"name": "p2_LS_AzureDataLakeStorage",
+	"properties": {
+		"description": "ADLS Linked Service",
+		"parameters": {
+			"StorageAccountName": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://@{linkedService().StorageAccountName}.dfs.core.windows.net/"
+		}
+	}
+}
