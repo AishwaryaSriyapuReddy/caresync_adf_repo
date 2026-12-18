@@ -1,6 +1,136 @@
 {
 	"name": "p2_PL_OnPremSQLServer_To_ADLS",
 	"properties": {
+		"activities": [
+			{
+				"name": "Onprem-SQLServer to ADLS",
+				"type": "Copy",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "p2_DS_SqlServerTable",
+						"type": "DatasetReference",
+						"parameters": {
+							"ServerName": {
+								"value": "@pipeline().parameters.ServerName",
+								"type": "Expression"
+							},
+							"DatabaseName": {
+								"value": "@pipeline().parameters.DatabaseName",
+								"type": "Expression"
+							},
+							"UserName": {
+								"value": "@pipeline().parameters.UserName",
+								"type": "Expression"
+							},
+							"SecretName": {
+								"value": "@pipeline().parameters.SecretName",
+								"type": "Expression"
+							},
+							"SchemaName": {
+								"value": "@pipeline().parameters.SchemaName",
+								"type": "Expression"
+							},
+							"TableName": {
+								"value": "@pipeline().parameters.TableName",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "p2_DS_ADLS_Parquet",
+						"type": "DatasetReference",
+						"parameters": {
+							"StorageAccountName": {
+								"value": "@pipeline().parameters.StorageAccountName",
+								"type": "Expression"
+							},
+							"Container": {
+								"value": "@pipeline().parameters.Container",
+								"type": "Expression"
+							},
+							"FolderPath": {
+								"value": "@concat(pipeline().parameters.DatabaseName, '/', pipeline().parameters.SchemaName, '/', pipeline().parameters.TableName, '/', formatDateTime(utcNow(), 'yyyy/MM/dd'))",
+								"type": "Expression"
+							},
+							"FileName": {
+								"value": "@concat(pipeline().parameters.TableName, '_', formatDateTime(utcNow(), 'yyyyMMddHHmmss'), '.parquet')",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			}
+		],
+		"parameters": {
+			"ServerName": {
+				"type": "string",
+				"defaultValue": "USCAPHLTXTDP303"
+			},
+			"DatabaseName": {
+				"type": "string",
+				"defaultValue": "tempdb"
+			},
+			"UserName": {
+				"type": "string",
+				"defaultValue": "aireddysqlserver"
+			},
+			"SecretName": {
+				"type": "string",
+				"defaultValue": "p2-on-prem-sql-server-password"
+			},
+			"SchemaName": {
+				"type": "string",
+				"defaultValue": "shop"
+			},
+			"TableName": {
+				"type": "string",
+				"defaultValue": "products"
+			},
+			"StorageAccountName": {
+				"type": "string",
+				"defaultValue": "saacaresync"
+			},
+			"Container": {
+				"type": "string",
+				"defaultValue": "p2-onprem-rawdata"
+			}
+		},
 		"annotations": []
 	}
 }
