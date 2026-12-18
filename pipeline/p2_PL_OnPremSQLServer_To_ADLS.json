@@ -131,6 +131,9 @@
 			"Container": {
 				"type": "string",
 				"defaultValue": "p2-onprem-rawdata"
+			},
+			"adf_run_id": {
+				"type": "string"
 			}
 		},
 		"annotations": []
