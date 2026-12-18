@@ -1,0 +1,6 @@
+{
+	"name": "Slf-hosted-IR",
+	"properties": {
+		"type": "SelfHosted"
+	}
+}
