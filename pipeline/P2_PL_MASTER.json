@@ -3,7 +3,7 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "Read Source Table List",
+				"name": "Read Source Table Details",
 				"type": "Lookup",
 				"dependsOn": [],
 				"policy": {
@@ -18,7 +18,7 @@
 					"source": {
 						"type": "AzureSqlSource",
 						"sqlReaderQuery": {
-							"value": "select table_id from ctrl.ControlTable where is_active=1 and ",
+							"value": "select * from ctrl.ControlTable where is_active=1",
 							"type": "Expression"
 						},
 						"queryTimeout": "02:00:00",
@@ -32,11 +32,11 @@
 				}
 			},
 			{
-				"name": "ForEach_Ingest All tables",
+				"name": "Ingest All tables",
 				"type": "ForEach",
 				"dependsOn": [
 					{
-						"activity": "Read Source Table List",
+						"activity": "Read Source Table Details",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -45,7 +45,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"items": {
-						"value": "@activity('Lookup_Read Source Table List').output.value",
+						"value": "@activity('Read Source Table Details').output.value",
 						"type": "Expression"
 					},
 					"activities": [
@@ -66,13 +66,41 @@
 							"userProperties": [],
 							"typeProperties": {
 								"pipeline": {
-									"referenceName": "p1_PL_Source_To_Silver_Inner",
+									"referenceName": "p2_PL_OnPremSQLServer_To_ADLS",
 									"type": "PipelineReference"
 								},
 								"waitOnCompletion": true,
 								"parameters": {
-									"table_id": {
-										"value": "@item().table_id",
+									"ServerName": {
+										"value": "@item().ServerName",
+										"type": "Expression"
+									},
+									"DatabaseName": {
+										"value": "@item().DatabaseName",
+										"type": "Expression"
+									},
+									"UserName": {
+										"value": "@item().UserName",
+										"type": "Expression"
+									},
+									"SecretName": {
+										"value": "@item().SecretName",
+										"type": "Expression"
+									},
+									"SchemaName": {
+										"value": "@item().SchemaName",
+										"type": "Expression"
+									},
+									"TableName": {
+										"value": "@item().TableName",
+										"type": "Expression"
+									},
+									"StorageAccountName": {
+										"value": "@item().StorageAccountName",
+										"type": "Expression"
+									},
+									"Container": {
+										"value": "@item().Container",
 										"type": "Expression"
 									},
 									"adf_run_id": {
@@ -103,7 +131,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "INSERT INTO ctrl.audit_log (adf_run_id, table_id, stage, status, start_time)\nVALUES (@{pipeline().parameters.adf_run_id},@{item().table_id}, 'SOURCE_TO_SILVER', 'IN_PROGRESS', SYSUTCDATETIME());",
+											"value": "INSERT INTO ctrl.audit_log (adf_run_id, table_id, stage, status, start_time)\nVALUES (@{pipeline().parameters.adf_run_id},@{item().table_id}, 'SOURCE_TO_LANDING', 'IN_PROGRESS', SYSUTCDATETIME());",
 											"type": "Expression"
 										}
 									}
@@ -168,6 +196,11 @@
 				}
 			}
 		],
+		"parameters": {
+			"adf_run_id": {
+				"type": "string"
+			}
+		},
 		"annotations": []
 	}
 }
