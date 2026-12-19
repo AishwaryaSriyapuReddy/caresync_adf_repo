@@ -18,7 +18,7 @@
 					"source": {
 						"type": "AzureSqlSource",
 						"sqlReaderQuery": {
-							"value": "select * from ctrl.ControlTable where is_active=1",
+							"value": "select * from ctl.ControlTable where is_active=1",
 							"type": "Expression"
 						},
 						"queryTimeout": "02:00:00",
@@ -50,7 +50,7 @@
 					},
 					"activities": [
 						{
-							"name": "Ingest From source to silver",
+							"name": "Ingest From source to landing",
 							"type": "ExecutePipeline",
 							"dependsOn": [
 								{
@@ -104,7 +104,7 @@
 										"type": "Expression"
 									},
 									"adf_run_id": {
-										"value": "@pipeline().parameters.adf_run_id",
+										"value": "@item().RunId",
 										"type": "Expression"
 									}
 								}
@@ -131,7 +131,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "INSERT INTO ctrl.audit_log (adf_run_id, table_id, stage, status, start_time)\nVALUES (@{pipeline().parameters.adf_run_id},@{item().table_id}, 'SOURCE_TO_LANDING', 'IN_PROGRESS', SYSUTCDATETIME());",
+											"value": "INSERT INTO ctl.audit_log (adf_run_id, table_id, stage, status, start_time)\nVALUES (@{pipeline().RunId},@{item().table_id}, 'SOURCE_TO_LANDING', 'IN_PROGRESS', SYSUTCDATETIME());",
 											"type": "Expression"
 										}
 									}
@@ -144,7 +144,7 @@
 							"type": "Script",
 							"dependsOn": [
 								{
-									"activity": "Ingest From source to silver",
+									"activity": "Ingest From source to landing",
 									"dependencyConditions": [
 										"Failed"
 									]
@@ -167,7 +167,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "UPDATE ctrl.audit_log\nSET status='FAILED', end_time=SYSUTCDATETIME()\nwhere adf_run_id=@{pipeline().parameters.adf_run_id} and table_id=@{item().table_id};",
+											"value": "UPDATE ctl.audit_log\nSET status='FAILED', end_time=SYSUTCDATETIME()\nwhere adf_run_id=@{pipeline().RunId} and table_id=@{item().table_id};",
 											"type": "Expression"
 										}
 									}
@@ -180,7 +180,7 @@
 							"type": "Fail",
 							"dependsOn": [
 								{
-									"activity": "Ingest From source to silver",
+									"activity": "Ingest From source to landing",
 									"dependencyConditions": [
 										"Failed"
 									]
@@ -196,11 +196,6 @@
 				}
 			}
 		],
-		"parameters": {
-			"adf_run_id": {
-				"type": "string"
-			}
-		},
 		"annotations": []
 	}
 }
